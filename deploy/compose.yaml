@@ -1,0 +1,38 @@
+# Production on one machine: the server behind Caddy, which gets the TLS
+# certificate from Let's Encrypt and proxies HTTPS and WebSocket traffic.
+#
+#   cp deploy/.env.example deploy/.env   # then fill it in
+#   docker compose -f deploy/compose.yaml up -d --build
+
+services:
+  server:
+    build: ..
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      # The database (PGlite) and the saved audio.
+      - walkie-data:/data
+    expose:
+      - "4000"
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [server]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  walkie-data:
+  caddy-data:
+  caddy-config:

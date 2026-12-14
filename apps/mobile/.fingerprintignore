@@ -1,0 +1,3 @@
+# expo run:ios builds into ios/DerivedData; hashing gigabytes of build output stalls the
+# debug build at "Generate app.config".
+ios/DerivedData/**/*

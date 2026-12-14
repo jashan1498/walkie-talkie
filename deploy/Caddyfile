@@ -1,0 +1,5 @@
+{$DOMAIN} {
+	encode zstd gzip
+	# reverse_proxy passes WebSocket upgrades through as they are.
+	reverse_proxy server:4000
+}

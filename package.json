@@ -1,0 +1,14 @@
+{
+  "name": "walkie-talkie",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w @walkie/server",
+    "dev:mobile": "npm run start -w @walkie/mobile",
+    "test": "npm test -w @walkie/server",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}
