@@ -4,7 +4,7 @@ Production runs on Render's free plan: the server as a Docker web service, and R
 
 The free plan has three limits worth knowing:
 
-- The server sleeps after 15 minutes without traffic, and the next request takes about a minute to wake it. Before a demo, open `/api/health` once and wait for the answer.
+- The server sleeps after 15 minutes without traffic, and the next request takes about a minute to wake it. [`keep-awake.yml`](../.github/workflows/keep-awake.yml) pings it every 5 minutes from 06:00 to 23:00 Copenhagen time, which stays inside the free plan's 750 hours a month. The app also pings it on launch and says when it is waking up.
 - Its own disk is wiped when it sleeps or redeploys. That is why everything durable is in Postgres and nothing is kept on the server's disk.
 - The free database expires 30 days after it is created, with 14 more days to move to a paid plan before it is deleted. A new free database can be created after that.
 

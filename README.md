@@ -4,7 +4,20 @@ Push-to-talk for a care home's night shift. Staff hold one big button to talk to
 
 One TypeScript codebase: an Expo app for iOS and Android, a Node server, and a shared protocol package.
 
-Server: [https://walkie-vnna.onrender.com](https://walkie-vnna.onrender.com/api/health), on Render's free plan with its free Postgres. The phone builds talk to it. After 15 idle minutes the server sleeps, and the first request takes about a minute to wake it.
+Server: [https://walkie-vnna.onrender.com](https://walkie-vnna.onrender.com/api/health), on Render's free plan with its free Postgres. A scheduled GitHub Action keeps it awake from 06:00 to 23:00 Copenhagen time. Outside those hours the free plan puts it to sleep after 15 idle minutes, and the first request takes about a minute to wake it.
+
+## Try it
+
+- **Android:** install [walkie-android.apk](https://github.com/jashan1498/walkie-talkie/releases/latest/download/walkie-android.apk) on a phone. It may ask you to allow installs from your browser.
+- **iOS Simulator** (there is no TestFlight build): download [walkie-ios-simulator.tar.gz](https://github.com/jashan1498/walkie-talkie/releases/latest/download/walkie-ios-simulator.tar.gz), then with a simulator open:
+
+  ```bash
+  tar xzf walkie-ios-simulator.tar.gz
+  xcrun simctl install booted Walkie.app
+  xcrun simctl launch booted com.jashandeep.walkie
+  ```
+
+Both talk to the production server. Sign in with any name, open a channel and hold the button; two devices in the same channel hear each other. If the server was asleep, the app says it is waking up.
 
 ## What it does
 
