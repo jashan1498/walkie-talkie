@@ -1,40 +1,23 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
+import type { Db } from './db';
 
-/** Where saved messages are kept: WAV files under DATA_DIR/audio. Tests keep them in memory. */
+/**
+ * Where saved messages are kept: WAV bytes in the database's `audio` table, so
+ * one backup covers everything and the server's own disk can be thrown away.
+ * At scale this interface is what moves to S3.
+ */
 export interface Storage {
   put(key: string, body: Buffer): Promise<void>;
   get(key: string): Promise<Buffer | null>;
 }
 
-export function createStorage(dataDir: string): Storage {
-  if (dataDir === ':memory:') {
-    const files = new Map<string, Buffer>();
-    return {
-      put: async (key, body) => void files.set(key, body),
-      get: async (key) => files.get(key) ?? null,
-    };
-  }
-
-  const root = path.resolve(dataDir, 'audio');
-  const fileFor = (key: string) => {
-    const file = path.resolve(root, key);
-    if (!file.startsWith(root + path.sep)) throw new Error('Invalid storage key');
-    return file;
-  };
+export function createStorage(db: Db): Storage {
   return {
     async put(key, body) {
-      const file = fileFor(key);
-      await fs.mkdir(path.dirname(file), { recursive: true });
-      await fs.writeFile(file, body);
+      await db.query('INSERT INTO audio (key, body) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET body = $2', [key, body]);
     },
     async get(key) {
-      try {
-        return await fs.readFile(fileFor(key));
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
-        throw error;
-      }
+      const rows = await db.query<{ body: Uint8Array }>('SELECT body FROM audio WHERE key = $1', [key]);
+      return rows[0] ? Buffer.from(rows[0].body) : null;
     },
   };
 }

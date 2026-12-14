@@ -28,8 +28,7 @@ flowchart LR
 
   WS -- live frames --> Player
   Cache <-- REST --> API
-  Save --> DB[(Postgres: users, channels, messages)]
-  Save --> Disk[(WAV files)]
+  Save --> DB[(Postgres: users, channels, messages, audio)]
   Save --> STT[OpenAI Whisper]
   API --> Claude[Claude: handover]
 ```
@@ -73,10 +72,10 @@ The handover is one Claude call (`claude-opus-5-5`, low effort). The server form
 
 ## Scaling plan
 
-Today one Node process holds the sockets, the floor and presence in memory, and the database and audio files hold everything durable. The process can restart at any time; phones reconnect and catch up.
+Today one Node process holds the sockets, the floor and presence in memory, and Postgres holds everything durable, the audio included, so the server's own disk can be thrown away. The process can restart at any time; phones reconnect and catch up.
 
 1. **Many homes, a few instances.** Channels never span care homes, so a load balancer routes each home's phones to one instance. The floor stays a plain in-memory map, and a dead instance's phones reconnect elsewhere. At 1,000 homes with 30 phones each that is 30,000 sockets; at 5% airtime and 32 KB/s per listener, about 50 MB/s at peak across the fleet.
-2. **Managed storage.** Postgres moves to RDS and audio to S3, served through CloudFront. Transcription moves to a queue (SQS) with workers and retries.
+2. **Managed storage.** Postgres moves to RDS with backups, and audio moves out of it to S3, served through CloudFront. Transcription moves to a queue (SQS) with workers and retries.
 3. **Opus.** Opus at 16 to 24 kbps instead of raw PCM cuts bandwidth by about 10 times and copes better with bad Wi-Fi. The server only relays frames, so it does not change.
 4. **Channels across instances.** For a care group's shared channel, the floor lock moves to Redis (`SET floor:{channel} {burstId} NX PX 5000`) and frames fan out over Redis pub/sub. Sequence numbers already come from Postgres, so ordering does not change.
 

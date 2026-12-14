@@ -4,7 +4,7 @@ Push-to-talk for a care home's night shift. Staff hold one big button to talk to
 
 One TypeScript codebase: an Expo app for iOS and Android, a Node server, and a shared protocol package.
 
-Server: `https://<add after deploy>`. The Android APK and the iOS TestFlight build both talk to it.
+Server: `https://<add after deploy>`, on Render's free plan with its free Postgres. The phone builds talk to it. After 15 idle minutes the server sleeps, and the first request takes about a minute to wake it.
 
 ## What it does
 
@@ -19,10 +19,11 @@ Server: `https://<add after deploy>`. The Android APK and the iOS TestFlight bui
 
 ```
 apps/mobile         Expo app: expo-router, TanStack Query, zustand, react-native-audio-api
-apps/server         Fastify + WebSocket server, PGlite (Postgres), transcription, Claude
+apps/server         Fastify + WebSocket server, Postgres (PGlite locally), transcription, Claude
 packages/protocol   Wire protocol types shared by both
 docs/               Architecture, concept and scaling plan; deployment
-deploy/             Docker Compose and Caddy for production
+render.yaml         Production on Render (free plan)
+deploy/             Docker Compose and Caddy, for a server of your own
 ```
 
 ## Running it locally
@@ -34,7 +35,7 @@ npm install
 npm run dev:server
 ```
 
-The server listens on port 4000 with an embedded Postgres (PGlite) in `apps/server/data`, so there is nothing else to install. In another terminal:
+The server listens on port 4000 with an embedded Postgres (PGlite) in `apps/server/data`, so there is nothing else to install. Set `DATABASE_URL` to use a Postgres server instead. In another terminal:
 
 ```bash
 npm run dev:mobile

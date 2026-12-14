@@ -51,10 +51,10 @@ export async function buildApp(config: Config) {
     bodyLimit: 1024 * 1024,
   });
 
-  const db = await openDb(config.DATA_DIR);
+  const db = await openDb({ databaseUrl: config.DATABASE_URL, dataDir: config.DATA_DIR });
   const repo = new Repo(db);
   await repo.seedChannels();
-  const storage = createStorage(config.DATA_DIR);
+  const storage = createStorage(db);
   const transcribe = createTranscriber(config.OPENAI_API_KEY);
   const auth = new Auth(config.JWT_SECRET);
   const handover = new HandoverWriter(config.HANDOVER_MODEL, config.FACILITY_TZ);

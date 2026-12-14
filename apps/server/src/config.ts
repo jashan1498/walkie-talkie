@@ -9,7 +9,9 @@ const schema = z.object({
   LOG_LEVEL: z.string().default('info'),
   JWT_SECRET: z.string().min(16).default(DEV_JWT_SECRET),
 
-  /** Folder for the database (PGlite) and saved audio. `:memory:` keeps everything in RAM (tests). */
+  /** Postgres connection string. Unset: the embedded PGlite in DATA_DIR. */
+  DATABASE_URL: z.string().optional(),
+  /** Folder for the embedded database (PGlite). `:memory:` keeps everything in RAM (tests). */
   DATA_DIR: z.string().default('./data'),
 
   /** Transcripts with OpenAI Whisper. Unset: messages are saved without text. */

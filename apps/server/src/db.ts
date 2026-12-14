@@ -1,12 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
+import pg from 'pg';
 
 /**
- * The database is PGlite: real Postgres compiled to WebAssembly, running
- * inside the Node process. Same SQL as Postgres, nothing to install, and its
- * files live in DATA_DIR. Moving to a managed Postgres (RDS) only means
- * swapping this file for a `pg` pool.
+ * The database is Postgres. With DATABASE_URL set it is a real server (the
+ * free Render Postgres in production). Without it, it is PGlite: Postgres
+ * compiled to WebAssembly, running inside the Node process with its files in
+ * DATA_DIR, so local development needs nothing installed. Same SQL either way.
  */
 export interface Db {
   query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<T[]>;
@@ -44,14 +45,22 @@ CREATE TABLE IF NOT EXISTS bursts (
 );
 
 CREATE INDEX IF NOT EXISTS bursts_channel_started_idx ON bursts (channel_id, started_at);
+
+-- Saved messages as WAV, at most 60 s (about 2 MB) each.
+CREATE TABLE IF NOT EXISTS audio (
+  key   text PRIMARY KEY,
+  body  bytea NOT NULL
+);
 `;
 
-export async function openDb(dataDir: string): Promise<Db> {
+export async function openDb(options: { databaseUrl?: string; dataDir: string }): Promise<Db> {
+  if (options.databaseUrl) return openPostgres(options.databaseUrl);
+
   let lite: PGlite;
-  if (dataDir === ':memory:') {
+  if (options.dataDir === ':memory:') {
     lite = new PGlite();
   } else {
-    const dir = path.resolve(dataDir, 'pglite');
+    const dir = path.resolve(options.dataDir, 'pglite');
     fs.mkdirSync(dir, { recursive: true });
     lite = new PGlite(dir);
   }
@@ -63,5 +72,19 @@ export async function openDb(dataDir: string): Promise<Db> {
       return result.rows;
     },
     close: () => lite.close(),
+  };
+}
+
+async function openPostgres(connectionString: string): Promise<Db> {
+  const pool = new pg.Pool({ connectionString, max: 5 });
+  // A dropped idle connection is replaced on the next query; it must not crash the process.
+  pool.on('error', (error) => console.error('postgres: idle connection lost', error.message));
+  await pool.query(SCHEMA);
+  return {
+    async query<T>(sql: string, params: unknown[] = []) {
+      const result = await pool.query(sql, params);
+      return result.rows as T[];
+    },
+    close: () => pool.end(),
   };
 }

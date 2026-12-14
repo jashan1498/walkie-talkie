@@ -1,0 +1,40 @@
+# Production on Render's free plan: the server (this repo's Dockerfile) and a
+# free Postgres, both in Frankfurt, the nearest region to Copenhagen.
+# Deploy: https://render.com/deploy?repo=https://github.com/jashan1498/walkie-talkie
+services:
+  - type: web
+    name: walkie
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    # Redeploy only when the server changes, not for app or docs commits.
+    buildFilter:
+      paths:
+        - apps/server/**
+        - packages/protocol/**
+        - Dockerfile
+        - package-lock.json
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: walkie-db
+          property: connectionString
+      - key: FACILITY_TZ
+        value: Europe/Copenhagen
+      # Optional. Without them messages are saved without text and the handover says it is not set up.
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+
+databases:
+  - name: walkie-db
+    plan: free
+    region: frankfurt
+    databaseName: walkie
+    user: walkie
+    # Reachable only from the server, not from the internet.
+    ipAllowList: []
