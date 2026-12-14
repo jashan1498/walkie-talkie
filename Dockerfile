@@ -10,7 +10,8 @@ COPY package.json package-lock.json .npmrc ./
 COPY apps/server/package.json apps/server/
 COPY apps/mobile/package.json apps/mobile/
 COPY packages/protocol/package.json packages/protocol/
-RUN npm ci --no-audit --no-fund
+# Only the server's and protocol's packages: the app's Expo/React Native tree is not needed here.
+RUN npm ci --workspace=@walkie/server --workspace=@walkie/protocol --no-audit --no-fund
 COPY apps/server apps/server
 COPY packages/protocol packages/protocol
 RUN npm run build -w @walkie/server
