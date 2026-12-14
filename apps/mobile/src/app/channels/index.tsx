@@ -6,7 +6,8 @@ import { FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, St
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ROLE_LABELS } from '@walkie/protocol';
 import { Button } from '@/components/button';
-import { api } from '@/lib/api';
+import { useSlow } from '@/hooks/use-slow';
+import { WAKING_HINT, api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { colors, radius, space } from '@/lib/theme';
 
@@ -15,6 +16,7 @@ export default function Channels() {
   const signOut = useSession((s) => s.signOut);
   const queryClient = useQueryClient();
   const channels = useQuery({ queryKey: ['channels'], queryFn: api.channels, enabled: !!user });
+  const slow = useSlow(channels.isLoading);
   const headerHeight = useHeaderHeight();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -58,7 +60,7 @@ export default function Channels() {
           contentContainerStyle={styles.list}
           ListEmptyComponent={
             <Text style={styles.empty}>
-              {channels.isLoading ? 'Loading channels…' : (channels.error as Error | null)?.message ?? 'No channels yet.'}
+              {channels.isLoading ? (slow ? WAKING_HINT : 'Loading channels…') : (channels.error as Error | null)?.message ?? 'No channels yet.'}
             </Text>
           }
           renderItem={({ item }) => (

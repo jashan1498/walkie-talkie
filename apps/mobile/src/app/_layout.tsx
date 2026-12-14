@@ -3,6 +3,7 @@ import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { wakeServer } from '@/lib/api';
 import { RealtimeProvider } from '@/lib/realtime-context';
 import { useSession } from '@/lib/session';
 import { colors } from '@/lib/theme';
@@ -24,6 +25,7 @@ export default function RootLayout() {
   const signedIn = useSession((s) => !!s.user);
 
   useEffect(() => {
+    wakeServer();
     void load();
   }, [load]);
 

@@ -4,6 +4,8 @@ import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput,
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ROLE_LABELS, type Role } from '@walkie/protocol';
 import { Button } from '@/components/button';
+import { useSlow } from '@/hooks/use-slow';
+import { WAKING_HINT } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { colors, radius, space } from '@/lib/theme';
 
@@ -16,6 +18,7 @@ export default function SignIn() {
   const [role, setRole] = useState<Role>('nurse');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const slow = useSlow(busy);
 
   if (token) return <Redirect href="/channels" />;
 
@@ -73,6 +76,7 @@ export default function SignIn() {
           </View>
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
+          {slow ? <Text style={styles.hint}>{WAKING_HINT}</Text> : null}
           <Button title="Start shift" onPress={submit} loading={busy} disabled={!name.trim()} testID="start-shift" />
         </View>
       </KeyboardAvoidingView>
@@ -111,4 +115,5 @@ const styles = StyleSheet.create({
   roleText: { color: colors.muted, fontWeight: '600' },
   roleTextSelected: { color: '#fff' },
   error: { color: colors.danger, marginBottom: space.sm },
+  hint: { color: colors.muted, marginBottom: space.sm },
 });

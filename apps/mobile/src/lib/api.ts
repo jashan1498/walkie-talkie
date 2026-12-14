@@ -42,6 +42,18 @@ async function json<T>(path: string, init?: RequestInit): Promise<T> {
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
+/** Shown while the server wakes up. */
+export const WAKING_HINT = 'Waking the server. Free hosting sleeps when idle, so this can take up to a minute.';
+
+/**
+ * Starts waking the server without waiting for it. On Render's free plan it
+ * sleeps after 15 idle minutes and takes about a minute to wake, so the app
+ * pings it on launch, while the person is still typing their name.
+ */
+export function wakeServer() {
+  fetch(`${API_URL}/api/health`).catch(() => {});
+}
+
 export const api = {
   channels: () => json<Channel[]>('/api/channels'),
 
