@@ -53,6 +53,12 @@
       "typedRoutes": false,
       "reactCompiler": false
     },
-    "backgroundColor": "#0A0E14"
+    "backgroundColor": "#0A0E14",
+    "extra": {
+      "eas": {
+        "projectId": "5767009c-ec19-45d6-a051-9f52248234be"
+      }
+    },
+    "owner": "jashan1498"
   }
 }
