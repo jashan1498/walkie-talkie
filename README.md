@@ -4,7 +4,7 @@ Push-to-talk for a care home's night shift. Staff hold one big button to talk to
 
 One TypeScript codebase: an Expo app for iOS and Android, a Node server, and a shared protocol package.
 
-Server: `https://<add after deploy>`, on Render's free plan with its free Postgres. The phone builds talk to it. After 15 idle minutes the server sleeps, and the first request takes about a minute to wake it.
+Server: [https://walkie-vnna.onrender.com](https://walkie-vnna.onrender.com/api/health), on Render's free plan with its free Postgres. The phone builds talk to it. After 15 idle minutes the server sleeps, and the first request takes about a minute to wake it.
 
 ## What it does
 

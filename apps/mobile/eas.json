@@ -6,7 +6,7 @@
   "build": {
     "base": {
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://walkie.example.com"
+        "EXPO_PUBLIC_API_URL": "https://walkie-vnna.onrender.com"
       }
     },
     "preview": {
